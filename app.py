@@ -16,20 +16,25 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-app.secret_key = "adibhere-secret-key-change-later"
+# Secret key dari environment variable
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
 DATABASE = os.path.join(BASE_DIR, "database.db")
+
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "admin123"
+# Admin credentials dari environment variable
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
 # ==========================================
 # DATABASE
