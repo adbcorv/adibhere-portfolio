@@ -1,0 +1,99 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Education{% endblock %}
+{% block page_heading %}Education{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">MY ACADEMIC JOURNEY</p>
+        <h1>Manage Education</h1>
+        <p>Kelola riwayat pendidikan yang ditampilkan di portfolio.</p>
+    </div>
+
+    <a href="{{ url_for('education_add') }}" class="btn btn-primary">
+        + Add Education
+    </a>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Education List</h2>
+            <p>{{ education|length }} riwayat pendidikan tersimpan</p>
+        </div>
+    </div>
+
+    {% if education %}
+
+    <div class="education-admin-list">
+
+        {% for item in education %}
+
+        <div class="education-admin-item">
+
+            <div class="education-admin-info">
+                <span class="eyebrow">
+                    {{ item.start_year }} — {{ item.end_year if item.end_year else 'PRESENT' }}
+                </span>
+
+                <h3>{{ item.institution }}</h3>
+
+                <p>
+                    {{ item.degree }}
+                    {% if item.major %}
+                    · {{ item.major }}
+                    {% endif %}
+                </p>
+
+                {% if item.description %}
+                <p class="education-description">
+                    {{ item.description }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="education-admin-actions">
+
+                <a
+                    href="{{ url_for('education_edit', id=item.id) }}"
+                    class="btn btn-small btn-light"
+                >
+                    Edit
+                </a>
+
+                <form
+                    action="{{ url_for('education_delete', id=item.id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Yakin mau menghapus pendidikan ini?')"
+                >
+                    <button type="submit" class="btn btn-small btn-danger">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Belum ada riwayat pendidikan</h3>
+        <p>Tambahkan riwayat pendidikan pertama lu.</p>
+
+        <a href="{{ url_for('education_add') }}" class="btn btn-primary">
+            + Add Education
+        </a>
+    </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -19,6 +19,7 @@
 </div>
 
 
+<!-- STATISTICS -->
 <div class="stats-grid">
 
     <div class="stat-card">
@@ -39,9 +40,16 @@
         <a href="{{ url_for('experiences') }}">Manage experience →</a>
     </div>
 
+    <div class="stat-card">
+        <span class="stat-label">TOTAL EDUCATION</span>
+        <h2>{{ total_education }}</h2>
+        <a href="{{ url_for('education') }}">Manage education →</a>
+    </div>
+
 </div>
 
 
+<!-- QUICK ACCESS -->
 <div class="panel">
     <div class="panel-header">
         <div>
@@ -68,6 +76,12 @@
             <span class="quick-icon">◷</span>
             <strong>Manage Experience</strong>
             <small>Atur pengalaman dan aktivitas.</small>
+        </a>
+
+        <a href="{{ url_for('education') }}" class="quick-card">
+            <span class="quick-icon">▤</span>
+            <strong>Manage Education</strong>
+            <small>Atur riwayat pendidikan.</small>
         </a>
 
         <a href="{{ url_for('profile_edit') }}" class="quick-card">

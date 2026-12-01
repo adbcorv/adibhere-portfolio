@@ -993,3 +993,157 @@ tbody tr:last-child td {
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   ADIBHERE - EDUCATION MANAGEMENT
+========================================== */
+
+.education-admin-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.education-admin-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.education-admin-item:first-child {
+    padding-top: 0;
+}
+
+.education-admin-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.education-admin-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.education-admin-info .eyebrow {
+    color: var(--blue);
+    margin-bottom: 10px;
+}
+
+.education-admin-info h3 {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.education-admin-info p {
+    color: #657087;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.education-admin-info .education-description {
+    color: var(--muted);
+    margin-top: 10px;
+    max-width: 650px;
+}
+
+.education-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.education-admin-actions form {
+    margin: 0;
+}
+
+/* EDUCATION FORM */
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.admin-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.admin-form .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+/* SKILLS ACTIONS */
+
+.skill-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* RESPONSIVE EDUCATION */
+
+@media (max-width: 768px) {
+    .education-admin-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .education-admin-actions {
+        width: 100%;
+    }
+
+    .education-admin-actions .btn {
+        flex: 1;
+    }
+
+    .admin-form .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .admin-form .form-actions .btn {
+        width: 100%;
+    }
+}
+
+
+.education-edit-form {
+    flex: 1;
+    min-width: 0;
+}
+
+.education-admin-item {
+    align-items: flex-start;
+}
+
+.education-admin-item > form:last-child {
+    flex-shrink: 0;
+    padding-top: 5px;
+}
+
+@media (max-width: 768px) {
+    .education-admin-item > form:last-child {
+        width: 100%;
+        padding-top: 0;
+    }
+
+    .education-admin-item > form:last-child .btn {
+        width: 100%;
+    }
+}

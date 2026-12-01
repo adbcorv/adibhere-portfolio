@@ -27,6 +27,7 @@
             <a href="#projects">Projects</a>
             <a href="#skills">Skills</a>
             <a href="#experience">Experience</a>
+            <a href="#education">Education</a>
             <a href="#contact">Contact</a>
         </div>
 
@@ -114,10 +115,10 @@
 
             <div class="about-grid">
 
-                <!-- FOTO ABOUT ME -->
                 <div class="about-photo-wrapper">
                     <div class="about-photo">
-                        <img src="{% if profile and profile.about_photo %}{{ url_for('static', filename='uploads/' ~ profile.about_photo) }}{% else %}{{ url_for('static', filename='images/about.jpg') }}{% endif %}"
+                        <img
+                            src="{% if profile and profile.about_photo %}{{ url_for('static', filename='uploads/' ~ profile.about_photo) }}{% else %}{{ url_for('static', filename='images/about.jpg') }}{% endif %}"
                             alt="Foto About Me Adib"
                             loading="lazy"
                             onerror="this.style.display='none'; this.parentElement.classList.add('photo-empty')"
@@ -134,7 +135,6 @@
                     </div>
                 </div>
 
-                <!-- ABOUT CONTENT -->
                 <div class="about-content">
 
                     <div class="about-title">
@@ -257,16 +257,27 @@
             <div class="skills-content">
                 <p>Some tools and skills I work with.</p>
 
-                <div class="skills-list">
-                    {% for skill in skills %}
-                    <span class="skill-tag">
-                        {{ skill.name if skill is mapping else skill }}
-                    </span>
-                    {% else %}
-                    <span class="empty-state-text">No skills added yet.</span>
-                    {% endfor %}
-                </div>
-            </div>
+               
+<div class="skills-list">
+    {% for skill in skills %}
+
+    <span
+        class="skill-tag"
+        data-tooltip="{{ skill.level }} · {{ skill.percentage }}%"
+        tabindex="0"
+    >
+        {{ skill.name }}
+    </span>
+
+    {% else %}
+
+    <span class="empty-state-text">
+        No skills added yet.
+    </span>
+
+    {% endfor %}
+</div>
+
 
         </section>
 
@@ -316,70 +327,124 @@
 
         </section>
 
-<!-- CONTACT -->
-<section class="contact-section" id="contact">
-    <div class="container">
 
-        <div class="contact-heading">
-            <span class="section-eyebrow">05 — GET IN TOUCH</span>
-            <h2>Let's create something <span>great.</span></h2>
-            <p>
-                Punya ide, projek, atau mau kolaborasi? Let's go
-                Hubungi gua melalui kontak di bawah ini.
-            </p>
-        </div>
+        <!-- EDUCATION -->
+        <section class="section container" id="education">
 
-        <div class="contact-grid">
-
-            <!-- EMAIL -->
-            <a
-                href="mailto:{{ profile.email if profile and profile.email else '' }}"
-                class="contact-item"
-            >
-                <div class="contact-item-icon">✉</div>
-
-                <div class="contact-item-content">
-                    <span>EMAIL ADDRESS</span>
-                    <h3>{{ profile.email if profile and profile.email else 'Email belum tersedia' }}</h3>
-                    <p>Send me an email</p>
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">05 — EDUCATION</span>
+                    <h2>Academic <span>journey.</span></h2>
                 </div>
-            </a>
-
-            <!-- INSTAGRAM -->
-            <a
-                href="{{ profile.instagram if profile and profile.instagram and '://' in profile.instagram else ('https://' ~ profile.instagram if profile and profile.instagram else '#') }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="contact-item"
-            >
-                <div class="contact-item-icon">◎</div>
-
-                <div class="contact-item-content">
-                    <span>INSTAGRAM</span>
-                    <h3>Follow my Instagram</h3>
-                    <p>{{ profile.instagram if profile and profile.instagram else 'Instagram belum tersedia' }}</p>
-                </div>
-            </a>
-
-        </div>
-
-        <div class="contact-bottom">
-            <div>
-                <span>HAVE A PROJECT IN MIND?</span>
-                <h3>Let's make it happen.</h3>
+                <p>My educational background.</p>
             </div>
 
-            {% if profile and profile.email %}
-            <a href="mailto:{{ profile.email }}" class="contact-button">
-                Say Hello
-            </a>
-            {% endif %}
-        </div>
+            <div class="experience-list">
 
-    </div>
-</section>
+                {% for item in education %}
+
+                <article class="experience-item">
+
+                    <div class="experience-period">
+                        {{ item.start_year }} — {{ item.end_year if item.end_year else 'Present' }}
+                    </div>
+
+                    <div class="experience-detail">
+
+                        <h3>{{ item.institution }}</h3>
+
+                        <span>
+                            {{ item.degree }}
+                            {% if item.major %}
+                                · {{ item.major }}
+                            {% endif %}
+                        </span>
+
+                        {% if item.description %}
+                        <p>{{ item.description }}</p>
+                        {% endif %}
+
+                    </div>
+
+                    <span class="experience-arrow">#</span>
+
+                </article>
+
+                {% else %}
+
+                <p class="empty-state-text">
+                    No education history added yet.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
 
 
+        <!-- CONTACT -->
+        <section class="contact-section" id="contact">
+            <div class="container">
+
+                <div class="contact-heading">
+                    <span class="section-eyebrow">06 — GET IN TOUCH</span>
+                    <h2>Let's create something <span>great.</span></h2>
+                    <p>
+                        Punya ide, projek, atau mau kolaborasi? Let's go
+                        Hubungi gua melalui kontak di bawah ini.
+                    </p>
+                </div>
+
+                <div class="contact-grid">
+
+                    <!-- EMAIL -->
+                    <a
+                        href="mailto:{{ profile.email if profile and profile.email else '' }}"
+                        class="contact-item"
+                    >
+                        <div class="contact-item-icon">✉</div>
+
+                        <div class="contact-item-content">
+                            <span>EMAIL ADDRESS</span>
+                            <h3>{{ profile.email if profile and profile.email else 'Email belum tersedia' }}</h3>
+                            <p>Send me an email</p>
+                        </div>
+                    </a>
+
+                    <!-- INSTAGRAM -->
+                    <a
+                        href="{{ profile.instagram if profile and profile.instagram and '://' in profile.instagram else ('https://' ~ profile.instagram if profile and profile.instagram else '#') }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="contact-item"
+                    >
+                        <div class="contact-item-icon">◎</div>
+
+                        <div class="contact-item-content">
+                            <span>INSTAGRAM</span>
+                            <h3>Follow my Instagram</h3>
+                            <p>{{ profile.instagram if profile and profile.instagram else 'Instagram belum tersedia' }}</p>
+                        </div>
+                    </a>
+
+                </div>
+
+                <div class="contact-bottom">
+                    <div>
+                        <span>HAVE A PROJECT IN MIND?</span>
+                        <h3>Let's make it happen.</h3>
+                    </div>
+
+                    {% if profile and profile.email %}
+                    <a href="mailto:{{ profile.email }}" class="contact-button">
+                        Say Hello
+                    </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </section>
 
     </main>
 

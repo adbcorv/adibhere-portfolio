@@ -6,46 +6,66 @@
 
 {% block content %}
 
+<!-- PAGE HEADING -->
 <div class="page-heading">
     <div>
         <p class="eyebrow">MY JOURNEY</p>
         <h1>Manage Experience</h1>
-        <p>Kelola pengalaman dan aktivitas lu.</p>
+        <p>Kelola pengalaman organisasi, pekerjaan, dan kegiatan lu.</p>
     </div>
 </div>
 
-
+<!-- ADD EXPERIENCE -->
 <div class="panel">
 
     <div class="panel-header">
         <div>
             <h2>Add Experience</h2>
-            <p>Masukkan pengalaman baru.</p>
+            <p>Tambahkan pengalaman baru ke portfolio.</p>
         </div>
     </div>
 
-    <form action="{{ url_for('experience_add') }}" method="POST">
+    <form action="{{ url_for('experiences') }}" method="POST">
 
         <div class="form-grid">
 
             <div class="form-group">
-                <label>Year / Period</label>
-                <input type="text" name="year" placeholder="2026">
+                <label>Year *</label>
+                <input
+                    type="text"
+                    name="year"
+                    placeholder="2025 - 2026"
+                    required
+                >
             </div>
 
             <div class="form-group">
-                <label>Position / Title *</label>
-                <input type="text" name="title" placeholder="Creative Designer" required>
+                <label>Title *</label>
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Contoh: Anggota Divisi Kreatif"
+                    required
+                >
             </div>
 
             <div class="form-group full">
-                <label>Organization</label>
-                <input type="text" name="organization" placeholder="Personal Project">
+                <label>Organization / Company *</label>
+                <input
+                    type="text"
+                    name="organization"
+                    placeholder="Nama organisasi atau perusahaan"
+                    required
+                >
             </div>
 
             <div class="form-group full">
                 <label>Description</label>
-                <textarea name="description" rows="4" placeholder="Deskripsi pengalaman..."></textarea>
+                <textarea
+                    name="description"
+                    rows="4"
+                    placeholder="Jelaskan pengalaman dan tanggung jawab lu..."
+                ></textarea>
             </div>
 
         </div>
@@ -60,7 +80,7 @@
 
 </div>
 
-
+<!-- EXPERIENCE LIST -->
 <div class="panel">
 
     <div class="panel-header">
@@ -74,67 +94,50 @@
 
     <div class="experience-admin-list">
 
-        {% for experience in experiences %}
+        {% for item in experiences %}
 
-        <form
-            action="{{ url_for('experience_edit', id=experience.id) }}"
-            method="POST"
-            class="experience-admin-item">
+        <div class="experience-admin-item">
 
-            <div class="form-grid">
+            <div class="experience-admin-info">
 
-                <div class="form-group">
-                    <label>Year / Period</label>
-                    <input
-                        type="text"
-                        name="year"
-                        value="{{ experience.year }}"
-                    >
-                </div>
+                <span class="eyebrow">
+                    {{ item.year }}
+                </span>
 
-                <div class="form-group">
-                    <label>Position / Title</label>
-                    <input
-                        type="text"
-                        name="title"
-                        value="{{ experience.title }}"
-                        required
-                    >
-                </div>
+                <h3>{{ item.title }}</h3>
 
-                <div class="form-group full">
-                    <label>Organization</label>
-                    <input
-                        type="text"
-                        name="organization"
-                        value="{{ experience.organization }}"
-                    >
-                </div>
+                <p>{{ item.organization }}</p>
 
-                <div class="form-group full">
-                    <label>Description</label>
-                    <textarea name="description" rows="3">{{ experience.description }}</textarea>
-                </div>
+                {% if item.description %}
+                <p class="experience-description">
+                    {{ item.description }}
+                </p>
+                {% endif %}
 
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-small btn-primary">
-                    Save Changes
-                </button>
+            <div class="experience-admin-actions">
 
-                <button
-                    type="submit"
-                    formaction="{{ url_for('experience_delete', id=experience.id) }}"
-                    formmethod="POST"
-                    formnovalidate
-                    class="btn btn-small btn-danger"
-                    onclick="return confirm('Hapus pengalaman ini?')">
-                    Delete
-                </button>
+                <a
+                    href="{{ url_for('experience_edit', id=item.id) }}"
+                    class="btn btn-small btn-light"
+                >
+                    Edit
+                </a>
+
+                <form
+                    action="{{ url_for('experience_delete', id=item.id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Yakin mau menghapus pengalaman ini?')"
+                >
+                    <button type="submit" class="btn btn-small btn-danger">
+                        Delete
+                    </button>
+                </form>
+
             </div>
 
-        </form>
+        </div>
 
         {% endfor %}
 

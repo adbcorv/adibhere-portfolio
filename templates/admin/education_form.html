@@ -1,0 +1,163 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}
+    {{ 'Edit Pendidikan' if education else 'Tambah Pendidikan' }}
+{% endblock %}
+
+{% block page_heading %}Form Pendidikan{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">RIWAYAT PENDIDIKAN</p>
+
+        <h1>
+            {{ 'Edit Pendidikan' if education else 'Tambah Pendidikan' }}
+        </h1>
+
+        <p>Masukkan informasi riwayat pendidikan lu.</p>
+    </div>
+
+    <a href="{{ url_for('education') }}" class="btn btn-light">
+        Kembali
+    </a>
+</div>
+
+<div class="panel">
+
+    <form
+        method="POST"
+        action="{% if education %}{{ url_for('education_edit', id=education.id) }}{% else %}{{ url_for('education_add') }}{% endif %}"
+        class="admin-form"
+    >
+
+        <!-- INSTITUTION -->
+        <div class="form-group">
+            <label>Nama Institusi *</label>
+            <input
+                type="text"
+                name="institution"
+                placeholder="Contoh: Universitas Nahdlatul Ulama Yogyakarta"
+                value="{{ education.institution if education else '' }}"
+                required
+            >
+        </div>
+
+        <!-- DEGREE -->
+        <div class="form-group">
+            <label>Jenjang Pendidikan *</label>
+
+            {% set degree_options = [
+                'Sekolah Dasar',
+                'Sekolah Menengah Pertama',
+                'Sekolah Menengah Atas',
+                'Sekolah Menengah Kejuruan',
+                'Diploma',
+                'Sarjana',
+                'Magister',
+                'Doktor',
+                'Lainnya'
+            ] %}
+
+            <select name="degree" required>
+                <option value="">Pilih jenjang pendidikan</option>
+
+                {% for degree in degree_options %}
+                <option
+                    value="{{ degree }}"
+                    {% if education and education.degree == degree %}selected{% endif %}
+                >
+                    {% if degree == 'Sekolah Dasar' %}
+                        Sekolah Dasar (SD)
+                    {% elif degree == 'Sekolah Menengah Pertama' %}
+                        Sekolah Menengah Pertama (SMP)
+                    {% elif degree == 'Sekolah Menengah Atas' %}
+                        Sekolah Menengah Atas (SMA)
+                    {% elif degree == 'Sekolah Menengah Kejuruan' %}
+                        Sekolah Menengah Kejuruan (SMK)
+                    {% elif degree == 'Diploma' %}
+                        Diploma (D1/D2/D3/D4)
+                    {% elif degree == 'Sarjana' %}
+                        Sarjana (S1)
+                    {% elif degree == 'Magister' %}
+                        Magister (S2)
+                    {% elif degree == 'Doktor' %}
+                        Doktor (S3)
+                    {% else %}
+                        Lainnya
+                    {% endif %}
+                </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- MAJOR -->
+        <div class="form-group">
+            <label>Jurusan / Program Studi</label>
+            <input
+                type="text"
+                name="major"
+                placeholder="Contoh: Informatika"
+                value="{{ education.major if education else '' }}"
+            >
+        </div>
+
+        <!-- YEAR -->
+        <div class="form-row">
+
+            <div class="form-group">
+                <label>Tahun Mulai *</label>
+                <input
+                    type="text"
+                    name="start_year"
+                    placeholder="2024"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    value="{{ education.start_year if education else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Tahun Selesai</label>
+                <input
+                    type="text"
+                    name="end_year"
+                    placeholder="2028 / Sekarang"
+                    value="{{ education.end_year if education else '' }}"
+                >
+            </div>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+            <label>Deskripsi</label>
+            <textarea
+                name="description"
+                rows="5"
+                placeholder="Ceritakan sedikit tentang pendidikan lu..."
+            >{{ education.description if education else '' }}</textarea>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="form-actions">
+
+            <a href="{{ url_for('education') }}" class="btn btn-light">
+                Batal
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                {{ 'Simpan Perubahan' if education else 'Tambah Pendidikan' }}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

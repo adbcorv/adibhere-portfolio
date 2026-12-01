@@ -4,9 +4,15 @@ import sqlite3
 from functools import wraps
 
 from flask import (
-    Flask, render_template, request,
-    redirect, url_for, session, flash
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    flash
 )
+
 from werkzeug.utils import secure_filename
 
 
@@ -16,25 +22,20 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-# Secret key dari environment variable
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-
 DATABASE = os.path.join(BASE_DIR, "database.db")
-
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
-# Admin credentials dari environment variable
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+
 
 # ==========================================
 # DATABASE
@@ -52,6 +53,10 @@ def init_db():
     db = get_db()
     cursor = db.cursor()
 
+    # --------------------------------------
+    # PROFILE
+    # --------------------------------------
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS profile (
             id INTEGER PRIMARY KEY,
@@ -68,12 +73,22 @@ def init_db():
         )
     """)
 
-    # Tambahkan kolom about_photo jika database lama belum memilikinya.
     profile_columns = [
-        row["name"] for row in cursor.execute("PRAGMA table_info(profile)").fetchall()
+        row["name"]
+        for row in cursor.execute(
+            "PRAGMA table_info(profile)"
+        ).fetchall()
     ]
+
     if "about_photo" not in profile_columns:
-        cursor.execute("ALTER TABLE profile ADD COLUMN about_photo TEXT DEFAULT ''")
+        cursor.execute("""
+            ALTER TABLE profile
+            ADD COLUMN about_photo TEXT DEFAULT ''
+        """)
+
+    # --------------------------------------
+    # PROJECTS
+    # --------------------------------------
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS projects (
@@ -88,13 +103,36 @@ def init_db():
         )
     """)
 
+    # --------------------------------------
+    # SKILLS
+    # --------------------------------------
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS skills (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
-            level TEXT
+            level TEXT,
+            percentage INTEGER DEFAULT 50
         )
     """)
+
+    # MIGRASI KOLOM PERCENTAGE
+    skill_columns = [
+        row["name"]
+        for row in cursor.execute(
+            "PRAGMA table_info(skills)"
+        ).fetchall()
+    ]
+
+    if "percentage" not in skill_columns:
+        cursor.execute("""
+            ALTER TABLE skills
+            ADD COLUMN percentage INTEGER DEFAULT 50
+        """)
+
+    # --------------------------------------
+    # EXPERIENCES
+    # --------------------------------------
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS experiences (
@@ -109,8 +147,28 @@ def init_db():
         )
     """)
 
-    # Data profil awal
+    # --------------------------------------
+    # EDUCATION
+    # --------------------------------------
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS education (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            institution TEXT NOT NULL,
+            degree TEXT NOT NULL,
+            major TEXT,
+            start_year TEXT NOT NULL,
+            end_year TEXT,
+            description TEXT
+        )
+    """)
+
+    # --------------------------------------
+    # DATA PROFIL AWAL
+    # --------------------------------------
+
     cursor.execute("SELECT COUNT(*) FROM profile")
+
     if cursor.fetchone()[0] == 0:
         cursor.execute("""
             INSERT INTO profile (
@@ -131,45 +189,80 @@ def init_db():
             ""
         ))
 
-    # Data project awal
+    # --------------------------------------
+    # DATA PROJECT AWAL
+    # --------------------------------------
+
     cursor.execute("SELECT COUNT(*) FROM projects")
+
     if cursor.fetchone()[0] == 0:
         initial_projects = [
-            ("01", "Vadelu Catalog", "WEB DESIGN",
-             "Fashion catalog website.", "project-1.jpg", "2026", ""),
-            ("02", "Portfolio Website", "WEB DEVELOPMENT",
-             "Personal portfolio website.", "project-2.jpg", "2026", ""),
-            ("03", "Creative Poster", "GRAPHIC DESIGN",
-             "Experimental visual design.", "project-3.jpg", "2026", "")
+            (
+                "01",
+                "Vadelu Catalog",
+                "WEB DESIGN",
+                "Fashion catalog website.",
+                "project-1.jpg",
+                "2026",
+                ""
+            ),
+            (
+                "02",
+                "Portfolio Website",
+                "WEB DEVELOPMENT",
+                "Personal portfolio website.",
+                "project-2.jpg",
+                "2026",
+                ""
+            ),
+            (
+                "03",
+                "Creative Poster",
+                "GRAPHIC DESIGN",
+                "Experimental visual design.",
+                "project-3.jpg",
+                "2026",
+                ""
+            )
         ]
 
         cursor.executemany("""
-            INSERT INTO projects
-            (number, title, category, description, image, year, link)
+            INSERT INTO projects (
+                number, title, category, description,
+                image, year, link
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, initial_projects)
 
-    # Data skills awal
+    # --------------------------------------
+    # DATA SKILLS AWAL
+    # --------------------------------------
+
     cursor.execute("SELECT COUNT(*) FROM skills")
+
     if cursor.fetchone()[0] == 0:
         initial_skills = [
-            ("HTML & CSS", "INTERMEDIATE"),
-            ("JavaScript", "LEARNING"),
-            ("Python", "LEARNING"),
-            ("Flask", "LEARNING"),
-            ("Figma", "INTERMEDIATE"),
-            ("Photoshop", "INTERMEDIATE"),
-            ("CorelDRAW", "INTERMEDIATE"),
-            ("Blender", "LEARNING")
+            ("HTML & CSS", "INTERMEDIATE", 70),
+            ("JavaScript", "LEARNING", 40),
+            ("Python", "LEARNING", 45),
+            ("Flask", "LEARNING", 35),
+            ("Figma", "INTERMEDIATE", 75),
+            ("Photoshop", "INTERMEDIATE", 70),
+            ("CorelDRAW", "INTERMEDIATE", 70),
+            ("Blender", "LEARNING", 30)
         ]
 
         cursor.executemany("""
-            INSERT INTO skills (name, level)
-            VALUES (?, ?)
+            INSERT INTO skills (name, level, percentage)
+            VALUES (?, ?, ?)
         """, initial_skills)
 
-    # Data experience awal
+    # --------------------------------------
+    # DATA EXPERIENCE AWAL
+    # --------------------------------------
+
     cursor.execute("SELECT COUNT(*) FROM experiences")
+
     if cursor.fetchone()[0] == 0:
         cursor.execute("""
             INSERT INTO experiences (
@@ -218,11 +311,11 @@ def save_image(file):
     if file and file.filename and allowed_file(file.filename):
         filename = secure_filename(file.filename)
 
-        # Hindari nama file yang sama menimpa file sebelumnya
         name, extension = os.path.splitext(filename)
         filename = f"{name}_{os.urandom(4).hex()}{extension}"
 
         file.save(os.path.join(UPLOAD_FOLDER, filename))
+
         return filename
 
     return None
@@ -230,9 +323,11 @@ def save_image(file):
 
 def get_profile():
     db = get_db()
+
     profile_data = db.execute(
         "SELECT * FROM profile WHERE id = 1"
     ).fetchone()
+
     db.close()
 
     return dict(profile_data) if profile_data else {}
@@ -253,12 +348,17 @@ def get_public_data():
         "SELECT * FROM experiences ORDER BY id DESC"
     ).fetchall()
 
+    education_data = db.execute(
+        "SELECT * FROM education ORDER BY id DESC"
+    ).fetchall()
+
     db.close()
 
     return (
         [dict(item) for item in projects_data],
         [dict(item) for item in skills_data],
-        [dict(item) for item in experiences_data]
+        [dict(item) for item in experiences_data],
+        [dict(item) for item in education_data]
     )
 
 
@@ -269,14 +369,16 @@ def get_public_data():
 @app.route("/")
 def home():
     profile = get_profile()
-    projects, skills, experiences = get_public_data()
+
+    projects, skills, experiences, education = get_public_data()
 
     return render_template(
         "index.html",
         profile=profile,
         projects=projects,
         skills=skills,
-        experiences=experiences
+        experiences=experiences,
+        education=education
     )
 
 
@@ -298,6 +400,7 @@ def login():
             session["admin_username"] = username
 
             flash("Welcome back, Admin!", "success")
+
             return redirect(url_for("dashboard"))
 
         flash("Username atau password salah!", "error")
@@ -326,6 +429,10 @@ def dashboard():
         "SELECT COUNT(*) FROM experiences"
     ).fetchone()[0]
 
+    total_education = db.execute(
+        "SELECT COUNT(*) FROM education"
+    ).fetchone()[0]
+
     db.close()
 
     return render_template(
@@ -333,6 +440,7 @@ def dashboard():
         total_projects=total_projects,
         total_skills=total_skills,
         total_experiences=total_experiences,
+        total_education=total_education,
         profile=get_profile()
     )
 
@@ -345,9 +453,11 @@ def dashboard():
 @login_required
 def projects():
     db = get_db()
+
     data = db.execute(
         "SELECT * FROM projects ORDER BY id DESC"
     ).fetchall()
+
     db.close()
 
     return render_template(
@@ -373,9 +483,12 @@ def project_add():
         image = save_image(request.files.get("image"))
 
         db = get_db()
+
         db.execute("""
-            INSERT INTO projects
-            (number, title, category, description, image, year, link)
+            INSERT INTO projects (
+                number, title, category, description,
+                image, year, link
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
             request.form.get("number", "").strip(),
@@ -386,13 +499,18 @@ def project_add():
             request.form.get("year", "").strip(),
             request.form.get("link", "").strip()
         ))
+
         db.commit()
         db.close()
 
         flash("Project berhasil ditambahkan.", "success")
+
         return redirect(url_for("projects"))
 
-    return render_template("admin/project_form.html", project=None)
+    return render_template(
+        "admin/project_form.html",
+        project=None
+    )
 
 
 # ==========================================
@@ -403,13 +521,17 @@ def project_add():
 @login_required
 def project_edit(id):
     db = get_db()
+
     project = db.execute(
-        "SELECT * FROM projects WHERE id = ?", (id,)
+        "SELECT * FROM projects WHERE id = ?",
+        (id,)
     ).fetchone()
 
     if not project:
         db.close()
+
         flash("Project tidak ditemukan.", "error")
+
         return redirect(url_for("projects"))
 
     if request.method == "POST":
@@ -417,7 +539,9 @@ def project_edit(id):
 
         if not title:
             db.close()
+
             flash("Nama project wajib diisi.", "error")
+
             return redirect(url_for("project_edit", id=id))
 
         image = save_image(request.files.get("image"))
@@ -425,8 +549,13 @@ def project_edit(id):
 
         db.execute("""
             UPDATE projects SET
-                number = ?, title = ?, category = ?,
-                description = ?, image = ?, year = ?, link = ?
+                number = ?,
+                title = ?,
+                category = ?,
+                description = ?,
+                image = ?,
+                year = ?,
+                link = ?
             WHERE id = ?
         """, (
             request.form.get("number", "").strip(),
@@ -443,9 +572,11 @@ def project_edit(id):
         db.close()
 
         flash("Project berhasil diperbarui.", "success")
+
         return redirect(url_for("projects"))
 
     project_data = dict(project)
+
     db.close()
 
     return render_template(
@@ -462,11 +593,17 @@ def project_edit(id):
 @login_required
 def project_delete(id):
     db = get_db()
-    db.execute("DELETE FROM projects WHERE id = ?", (id,))
+
+    db.execute(
+        "DELETE FROM projects WHERE id = ?",
+        (id,)
+    )
+
     db.commit()
     db.close()
 
     flash("Project berhasil dihapus.", "success")
+
     return redirect(url_for("projects"))
 
 
@@ -478,12 +615,17 @@ def project_delete(id):
 @login_required
 def skills():
     db = get_db()
+
     data = db.execute(
         "SELECT * FROM skills ORDER BY id ASC"
     ).fetchall()
+
     db.close()
 
-    return render_template("admin/skills.html", skills=data)
+    return render_template(
+        "admin/skills.html",
+        skills=data
+    )
 
 
 # ==========================================
@@ -496,19 +638,40 @@ def skill_add():
     name = request.form.get("name", "").strip()
     level = request.form.get("level", "").strip()
 
+    try:
+        percentage = int(request.form.get("percentage", "50"))
+    except (ValueError, TypeError):
+        flash("Persentase harus berupa angka.", "error")
+        return redirect(url_for("skills"))
+
     if not name:
         flash("Nama skill wajib diisi.", "error")
         return redirect(url_for("skills"))
 
+    if not 0 <= percentage <= 100:
+        flash("Persentase harus antara 0 sampai 100.", "error")
+        return redirect(url_for("skills"))
+
     db = get_db()
-    db.execute(
-        "INSERT INTO skills (name, level) VALUES (?, ?)",
-        (name, level)
-    )
+
+    db.execute("""
+        INSERT INTO skills (
+            name,
+            level,
+            percentage
+        )
+        VALUES (?, ?, ?)
+    """, (
+        name,
+        level,
+        percentage
+    ))
+
     db.commit()
     db.close()
 
     flash("Skill berhasil ditambahkan.", "success")
+
     return redirect(url_for("skills"))
 
 
@@ -522,19 +685,52 @@ def skill_edit(id):
     name = request.form.get("name", "").strip()
     level = request.form.get("level", "").strip()
 
+    try:
+        percentage = int(request.form.get("percentage", "50"))
+    except (ValueError, TypeError):
+        flash("Persentase harus berupa angka.", "error")
+        return redirect(url_for("skills"))
+
     if not name:
         flash("Nama skill wajib diisi.", "error")
         return redirect(url_for("skills"))
 
+    if not 0 <= percentage <= 100:
+        flash("Persentase harus antara 0 sampai 100.", "error")
+        return redirect(url_for("skills"))
+
     db = get_db()
+
+    skill = db.execute(
+        "SELECT id FROM skills WHERE id = ?",
+        (id,)
+    ).fetchone()
+
+    if not skill:
+        db.close()
+
+        flash("Skill tidak ditemukan.", "error")
+
+        return redirect(url_for("skills"))
+
     db.execute("""
-        UPDATE skills SET name = ?, level = ?
+        UPDATE skills SET
+            name = ?,
+            level = ?,
+            percentage = ?
         WHERE id = ?
-    """, (name, level, id))
+    """, (
+        name,
+        level,
+        percentage,
+        id
+    ))
+
     db.commit()
     db.close()
 
     flash("Skill berhasil diperbarui.", "success")
+
     return redirect(url_for("skills"))
 
 
@@ -546,11 +742,17 @@ def skill_edit(id):
 @login_required
 def skill_delete(id):
     db = get_db()
-    db.execute("DELETE FROM skills WHERE id = ?", (id,))
+
+    db.execute(
+        "DELETE FROM skills WHERE id = ?",
+        (id,)
+    )
+
     db.commit()
     db.close()
 
     flash("Skill berhasil dihapus.", "success")
+
     return redirect(url_for("skills"))
 
 
@@ -562,9 +764,11 @@ def skill_delete(id):
 @login_required
 def experiences():
     db = get_db()
+
     data = db.execute(
         "SELECT * FROM experiences ORDER BY id DESC"
     ).fetchall()
+
     db.close()
 
     return render_template(
@@ -591,20 +795,33 @@ def experience_add():
     description = request.form.get("description", "").strip()
 
     db = get_db()
+
     db.execute("""
         INSERT INTO experiences (
-            year, period, title, position,
-            organization, company, description
+            year,
+            period,
+            title,
+            position,
+            organization,
+            company,
+            description
         )
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        year, year, title, title,
-        organization, organization, description
+        year,
+        year,
+        title,
+        title,
+        organization,
+        organization,
+        description
     ))
+
     db.commit()
     db.close()
 
     flash("Experience berhasil ditambahkan.", "success")
+
     return redirect(url_for("experiences"))
 
 
@@ -626,19 +843,33 @@ def experience_edit(id):
     description = request.form.get("description", "").strip()
 
     db = get_db()
+
     db.execute("""
         UPDATE experiences SET
-            year = ?, period = ?, title = ?, position = ?,
-            organization = ?, company = ?, description = ?
+            year = ?,
+            period = ?,
+            title = ?,
+            position = ?,
+            organization = ?,
+            company = ?,
+            description = ?
         WHERE id = ?
     """, (
-        year, year, title, title,
-        organization, organization, description, id
+        year,
+        year,
+        title,
+        title,
+        organization,
+        organization,
+        description,
+        id
     ))
+
     db.commit()
     db.close()
 
     flash("Experience berhasil diperbarui.", "success")
+
     return redirect(url_for("experiences"))
 
 
@@ -650,12 +881,193 @@ def experience_edit(id):
 @login_required
 def experience_delete(id):
     db = get_db()
-    db.execute("DELETE FROM experiences WHERE id = ?", (id,))
+
+    db.execute(
+        "DELETE FROM experiences WHERE id = ?",
+        (id,)
+    )
+
     db.commit()
     db.close()
 
     flash("Experience berhasil dihapus.", "success")
+
     return redirect(url_for("experiences"))
+
+
+# ==========================================
+# EDUCATION - READ
+# ==========================================
+
+@app.route("/admin/education")
+@login_required
+def education():
+    db = get_db()
+
+    data = db.execute(
+        "SELECT * FROM education ORDER BY id DESC"
+    ).fetchall()
+
+    db.close()
+
+    return render_template(
+        "admin/education.html",
+        education=data
+    )
+
+
+# ==========================================
+# EDUCATION - CREATE
+# ==========================================
+
+@app.route("/admin/education/add", methods=["GET", "POST"])
+@login_required
+def education_add():
+    if request.method == "POST":
+        institution = request.form.get("institution", "").strip()
+        degree = request.form.get("degree", "").strip()
+        major = request.form.get("major", "").strip()
+        start_year = request.form.get("start_year", "").strip()
+        end_year = request.form.get("end_year", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if not institution or not degree or not start_year:
+            flash(
+                "Institusi, jenjang pendidikan, dan tahun mulai wajib diisi.",
+                "error"
+            )
+
+            return redirect(url_for("education_add"))
+
+        db = get_db()
+
+        db.execute("""
+            INSERT INTO education (
+                institution,
+                degree,
+                major,
+                start_year,
+                end_year,
+                description
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            institution,
+            degree,
+            major,
+            start_year,
+            end_year,
+            description
+        ))
+
+        db.commit()
+        db.close()
+
+        flash("Pendidikan berhasil ditambahkan.", "success")
+
+        return redirect(url_for("education"))
+
+    return render_template(
+        "admin/education_form.html",
+        education=None
+    )
+
+
+# ==========================================
+# EDUCATION - UPDATE
+# ==========================================
+
+@app.route("/admin/education/edit/<int:id>", methods=["GET", "POST"])
+@login_required
+def education_edit(id):
+    db = get_db()
+
+    item = db.execute(
+        "SELECT * FROM education WHERE id = ?",
+        (id,)
+    ).fetchone()
+
+    if not item:
+        db.close()
+
+        flash("Data pendidikan tidak ditemukan.", "error")
+
+        return redirect(url_for("education"))
+
+    if request.method == "POST":
+        institution = request.form.get("institution", "").strip()
+        degree = request.form.get("degree", "").strip()
+        major = request.form.get("major", "").strip()
+        start_year = request.form.get("start_year", "").strip()
+        end_year = request.form.get("end_year", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if not institution or not degree or not start_year:
+            db.close()
+
+            flash(
+                "Institusi, jenjang pendidikan, dan tahun mulai wajib diisi.",
+                "error"
+            )
+
+            return redirect(url_for("education_edit", id=id))
+
+        db.execute("""
+            UPDATE education SET
+                institution = ?,
+                degree = ?,
+                major = ?,
+                start_year = ?,
+                end_year = ?,
+                description = ?
+            WHERE id = ?
+        """, (
+            institution,
+            degree,
+            major,
+            start_year,
+            end_year,
+            description,
+            id
+        ))
+
+        db.commit()
+        db.close()
+
+        flash("Data pendidikan berhasil diperbarui.", "success")
+
+        return redirect(url_for("education"))
+
+    education_data = dict(item)
+
+    db.close()
+
+    return render_template(
+        "admin/education_form.html",
+        education=education_data
+    )
+
+
+# ==========================================
+# EDUCATION - DELETE
+# ==========================================
+
+@app.route("/admin/education/delete/<int:id>", methods=["POST"])
+@login_required
+def education_delete(id):
+    db = get_db()
+
+    db.execute(
+        "DELETE FROM education WHERE id = ?",
+        (id,)
+    )
+
+    db.commit()
+    db.close()
+
+    flash("Data pendidikan berhasil dihapus.", "success")
+
+    return redirect(url_for("education"))
 
 
 # ==========================================
@@ -678,11 +1090,12 @@ def profile_edit():
             return redirect(url_for("profile_edit"))
 
         current_profile = get_profile()
-        # Foto Hero dan foto About disimpan secara terpisah.
+
         image = save_image(request.files.get("photo"))
         about_image = save_image(request.files.get("about_photo"))
 
         photo = image if image else current_profile.get("photo", "")
+
         about_photo = (
             about_image
             if about_image
@@ -690,22 +1103,38 @@ def profile_edit():
         )
 
         db = get_db()
+
         db.execute("""
             UPDATE profile SET
-                name = ?, title = ?, role = ?,
-                bio = ?, description = ?, email = ?,
-                instagram = ?, location = ?,
-                photo = ?, about_photo = ?
+                name = ?,
+                title = ?,
+                role = ?,
+                bio = ?,
+                description = ?,
+                email = ?,
+                instagram = ?,
+                location = ?,
+                photo = ?,
+                about_photo = ?
             WHERE id = 1
         """, (
-            name, title, title,
-            description, description, email,
-            instagram, location, photo, about_photo
+            name,
+            title,
+            title,
+            description,
+            description,
+            email,
+            instagram,
+            location,
+            photo,
+            about_photo
         ))
+
         db.commit()
         db.close()
 
         flash("Profil berhasil diperbarui.", "success")
+
         return redirect(url_for("profile_edit"))
 
     return render_template(
@@ -722,7 +1151,9 @@ def profile_edit():
 @login_required
 def logout():
     session.clear()
+
     flash("Berhasil logout.", "success")
+
     return redirect(url_for("home"))
 
 
@@ -733,4 +1164,8 @@ def logout():
 init_db()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
