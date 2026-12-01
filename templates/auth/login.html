@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login — ADIBHERE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101c36;
+            --blue: #4169e1;
+            --bg: #f5f7fb;
+            --muted: #8992a3;
+            --line: #e7eaf0;
+            --font: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: var(--font);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(65,105,225,.12), transparent 30%),
+                radial-gradient(circle at 85% 85%, rgba(16,28,54,.08), transparent 30%),
+                var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 420px;
+            animation: appear .6s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 35px;
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -.5px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: var(--navy);
+            color: white;
+            display: grid;
+            place-items: center;
+        }
+
+        .login-card {
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 22px;
+            padding: 38px;
+            box-shadow: 0 25px 70px rgba(16,28,54,.08);
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--blue);
+            letter-spacing: 2px;
+            margin-bottom: 13px;
+        }
+
+        h1 {
+            color: var(--navy);
+            font-size: 27px;
+            letter-spacing: -1.2px;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 9px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--line);
+            background: #fbfcfe;
+            border-radius: 10px;
+            outline: none;
+            font-family: var(--font);
+            font-size: 12px;
+            color: var(--navy);
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(65,105,225,.08);
+        }
+
+        .password-input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: var(--blue);
+            font-family: var(--font);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            border: none;
+            background: var(--navy);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 9px;
+            transition: .25s;
+        }
+
+        .login-button:hover {
+            background: var(--blue);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(65,105,225,.2);
+        }
+
+        .alert {
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .alert.error {
+            color: #d9364c;
+            background: #fff0f1;
+            border: 1px solid #ffdade;
+        }
+
+        .alert.success {
+            color: #15976b;
+            background: #eaf8f2;
+            border: 1px solid #d0f0e1;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 11px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            color: var(--blue);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 28px 23px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-wrapper">
+
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon">A.</span>
+            <span>ADIBHERE</span>
+        </a>
+
+
+        <section class="login-card">
+
+            <p class="eyebrow">ADMINISTRATION</p>
+
+            <h1>Welcome back.</h1>
+
+            <p class="subtitle">
+                Login untuk mengelola portfolio dan konten ADIBHERE.
+            </p>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+
+            <form action="{{ url_for('login') }}" method="POST">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Masukkan username"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="input-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="password-input"
+                            placeholder="Masukkan password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword">
+                            SHOW
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <button type="submit" class="login-button">
+                    Sign In →
+                </button>
+
+            </form>
+
+
+            <a href="{{ url_for('home') }}" class="back-link">
+                ← Back to Portfolio
+            </a>
+
+        </section>
+
+
+        <p class="footer">
+            © 2026 ADIBHERE. All rights reserved.
+        </p>
+
+    </main>
+
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            togglePassword.textContent = isPassword ? "HIDE" : "SHOW";
+
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Skills{% endblock %}
+{% block page_heading %}Skills{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">MY ABILITIES</p>
+        <h1>Manage Skills</h1>
+        <p>Kelola kemampuan yang ditampilkan di portfolio.</p>
+    </div>
+</div>
+
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Add New Skill</h2>
+            <p>Tambahkan kemampuan baru.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('skill_add') }}" method="POST" class="inline-form">
+
+        <div class="form-group">
+            <label>Skill Name</label>
+            <input type="text" name="name" placeholder="Contoh: Python" required>
+        </div>
+
+        <div class="form-group">
+            <label>Skill Level</label>
+            <select name="level">
+                <option value="BEGINNER">BEGINNER</option>
+                <option value="LEARNING">LEARNING</option>
+                <option value="INTERMEDIATE">INTERMEDIATE</option>
+                <option value="ADVANCED">ADVANCED</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            + Add Skill
+        </button>
+
+    </form>
+</div>
+
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Skill List</h2>
+            <p>{{ skills|length }} skill tersimpan</p>
+        </div>
+    </div>
+
+    {% if skills %}
+
+    <div class="skill-admin-list">
+
+        {% for skill in skills %}
+
+        <form
+            action="{{ url_for('skill_edit', id=skill.id) }}"
+            method="POST"
+            class="skill-admin-item">
+
+            <div class="form-group">
+                <label>Skill Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ skill.name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Level</label>
+                <select name="level">
+                    {% for level in ['BEGINNER', 'LEARNING', 'INTERMEDIATE', 'ADVANCED'] %}
+                    <option
+                        value="{{ level }}"
+                        {% if skill.level == level %}selected{% endif %}
+                    >
+                        {{ level }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-small btn-light">
+                Save
+            </button>
+
+            <button
+                type="submit"
+                formaction="{{ url_for('skill_delete', id=skill.id) }}"
+                formmethod="POST"
+                formnovalidate
+                class="btn btn-small btn-danger"
+                onclick="return confirm('Hapus skill ini?')">
+                Delete
+            </button>
+
+        </form>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Belum ada skill</h3>
+        <p>Tambahkan skill pertama lu melalui form di atas.</p>
+    </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Welcome back, {{ profile.name }}.</h1>
+        <p>Kelola semua konten portfolio ADIBHERE dari sini.</p>
+    </div>
+
+    <a href="{{ url_for('home') }}" target="_blank" class="btn btn-primary">
+        Preview Website ↗
+    </a>
+</div>
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">TOTAL PROJECTS</span>
+        <h2>{{ total_projects }}</h2>
+        <a href="{{ url_for('projects') }}">Manage projects →</a>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">TOTAL SKILLS</span>
+        <h2>{{ total_skills }}</h2>
+        <a href="{{ url_for('skills') }}">Manage skills →</a>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">TOTAL EXPERIENCE</span>
+        <h2>{{ total_experiences }}</h2>
+        <a href="{{ url_for('experiences') }}">Manage experience →</a>
+    </div>
+
+</div>
+
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">QUICK ACCESS</p>
+            <h2>Manage Your Content</h2>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+
+        <a href="{{ url_for('project_add') }}" class="quick-card">
+            <span class="quick-icon">＋</span>
+            <strong>Add New Project</strong>
+            <small>Tambahkan project baru ke portfolio.</small>
+        </a>
+
+        <a href="{{ url_for('skills') }}" class="quick-card">
+            <span class="quick-icon">✳</span>
+            <strong>Manage Skills</strong>
+            <small>Atur kemampuan yang ditampilkan.</small>
+        </a>
+
+        <a href="{{ url_for('experiences') }}" class="quick-card">
+            <span class="quick-icon">◷</span>
+            <strong>Manage Experience</strong>
+            <small>Atur pengalaman dan aktivitas.</small>
+        </a>
+
+        <a href="{{ url_for('profile_edit') }}" class="quick-card">
+            <span class="quick-icon">◎</span>
+            <strong>Edit Profile</strong>
+            <small>Perbarui informasi dan foto profil.</small>
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

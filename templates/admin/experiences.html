@@ -1,0 +1,154 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Experience{% endblock %}
+{% block page_heading %}Experience{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">MY JOURNEY</p>
+        <h1>Manage Experience</h1>
+        <p>Kelola pengalaman dan aktivitas lu.</p>
+    </div>
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Add Experience</h2>
+            <p>Masukkan pengalaman baru.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('experience_add') }}" method="POST">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Year / Period</label>
+                <input type="text" name="year" placeholder="2026">
+            </div>
+
+            <div class="form-group">
+                <label>Position / Title *</label>
+                <input type="text" name="title" placeholder="Creative Designer" required>
+            </div>
+
+            <div class="form-group full">
+                <label>Organization</label>
+                <input type="text" name="organization" placeholder="Personal Project">
+            </div>
+
+            <div class="form-group full">
+                <label>Description</label>
+                <textarea name="description" rows="4" placeholder="Deskripsi pengalaman..."></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                + Add Experience
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Experience List</h2>
+            <p>{{ experiences|length }} pengalaman tersimpan</p>
+        </div>
+    </div>
+
+    {% if experiences %}
+
+    <div class="experience-admin-list">
+
+        {% for experience in experiences %}
+
+        <form
+            action="{{ url_for('experience_edit', id=experience.id) }}"
+            method="POST"
+            class="experience-admin-item">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Year / Period</label>
+                    <input
+                        type="text"
+                        name="year"
+                        value="{{ experience.year }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Position / Title</label>
+                    <input
+                        type="text"
+                        name="title"
+                        value="{{ experience.title }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label>Organization</label>
+                    <input
+                        type="text"
+                        name="organization"
+                        value="{{ experience.organization }}"
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label>Description</label>
+                    <textarea name="description" rows="3">{{ experience.description }}</textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-small btn-primary">
+                    Save Changes
+                </button>
+
+                <button
+                    type="submit"
+                    formaction="{{ url_for('experience_delete', id=experience.id) }}"
+                    formmethod="POST"
+                    formnovalidate
+                    class="btn btn-small btn-danger"
+                    onclick="return confirm('Hapus pengalaman ini?')">
+                    Delete
+                </button>
+            </div>
+
+        </form>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Belum ada pengalaman</h3>
+        <p>Tambahkan pengalaman pertama lu.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

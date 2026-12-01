@@ -1,0 +1,163 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Profile{% endblock %}
+{% block page_heading %}Profile Settings{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PERSONAL INFORMATION</p>
+        <h1>Profile Settings</h1>
+        <p>Atur informasi, kontak, dan foto yang ditampilkan di halaman portfolio.</p>
+    </div>
+</div>
+
+<div class="panel form-panel">
+
+    <form
+        action="{{ url_for('profile_edit') }}"
+        method="POST"
+        enctype="multipart/form-data">
+
+        <!-- PREVIEW PROFILE PHOTO -->
+        <div class="profile-preview">
+            {% if profile.photo %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ profile.photo) }}"
+                    alt="Profile photo"
+                >
+            {% else %}
+                <div class="profile-placeholder">A</div>
+            {% endif %}
+
+            <div>
+                <strong>{{ profile.name }}</strong>
+                <small>{{ profile.title }}</small>
+                <small>Foto ini digunakan pada bagian Hero.</small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Profile Photo — Hero</label>
+            <input
+                type="file"
+                name="photo"
+                accept=".jpg,.jpeg,.png,.webp"
+            >
+            <small class="input-help">
+                Foto utama yang tampil di bagian Hero. JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+            </small>
+        </div>
+
+        <hr>
+
+        <!-- PREVIEW ABOUT PHOTO -->
+        <div class="profile-preview">
+            {% if profile.about_photo %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ profile.about_photo) }}"
+                    alt="About photo"
+                >
+            {% else %}
+                <div class="profile-placeholder">A</div>
+            {% endif %}
+
+            <div>
+                <strong>About Me Photo</strong>
+                <small>
+                    {% if profile.about_photo %}
+                        Foto About Me sudah diatur.
+                    {% else %}
+                        Belum ada foto khusus About Me.
+                    {% endif %}
+                </small>
+                <small>Foto ini digunakan pada bagian About Me.</small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>About Me Photo</label>
+            <input
+                type="file"
+                name="about_photo"
+                accept=".jpg,.jpeg,.png,.webp"
+            >
+            <small class="input-help">
+                Foto khusus untuk bagian About Me. Bisa berbeda dari Profile Photo. Maksimal 5 MB.
+            </small>
+        </div>
+
+        <hr>
+
+        <!-- PROFILE INFORMATION -->
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ profile.name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Professional Title</label>
+                <input
+                    type="text"
+                    name="title"
+                    value="{{ profile.title }}"
+                >
+            </div>
+
+            <div class="form-group full">
+                <label>About / Description</label>
+                <textarea
+                    name="description"
+                    rows="5"
+                >{{ profile.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ profile.email }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <input
+                    type="text"
+                    name="location"
+                    value="{{ profile.location }}"
+                >
+            </div>
+
+            <div class="form-group full">
+                <label>Instagram URL</label>
+                <input
+                    type="url"
+                    name="instagram"
+                    value="{{ profile.instagram }}"
+                    placeholder="https://instagram.com/adbc.orv"
+                >
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Save Profile
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

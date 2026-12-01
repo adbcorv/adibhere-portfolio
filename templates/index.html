@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+
+    <title>ADIBHERE.Portfolio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="#home" class="logo" data-admin-trigger>ADIB<span>HERE.</span></a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#skills">Skills</a>
+            <a href="#experience">Experience</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <a href="#contact" class="nav-button">Let's Talk</a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero container" id="home">
+
+            <div class="hero-content">
+                <div class="availability">
+                    <span></span>
+                    Open to Collaboration
+                </div>
+
+                <p class="hero-greeting">HELLO, I'M ADIB.</p>
+
+                <h1>
+                    Abdurrahman Al Fath<br>
+                    Troll<span>Valorant.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Gua Adib, Gua suka belajar hal baru mempelajari sesuatu, tapi gua sering malas, sering lupa, dan let's play Valorant.
+                    Gua suka eksplor sesuatu, dan ngebuat jadi karya kalo mood.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#projects" class="button-primary">
+                        Explore my work
+                    </a>
+
+                    <a href="#about" class="button-secondary">
+                        More about me
+                    </a>
+                </div>
+
+                <div class="hero-location">
+                    <span>⌖</span>
+                    {{ profile.location if profile and profile.location else 'Yogyakarta, Indonesia' }}
+                </div>
+            </div>
+
+            <div class="hero-image-wrapper">
+                <div class="hero-image">
+                    <img
+                        src="{% if profile and profile.photo %}{{ url_for('static', filename='uploads/' ~ profile.photo) }}{% else %}{{ url_for('static', filename='images/profile.jpg') }}{% endif %}"
+                        alt="Profile Adib"
+                        onerror="this.style.display='none'"
+                    >
+                </div>
+
+                <div class="floating-card">
+                    <span class="floating-icon">#</span>
+                    <div>
+                        <strong>Design & Explore Anything</strong>
+                        <small>Always learning something new that im interest.</small>
+                    </div>
+                </div>
+
+                <div class="image-decoration"></div>
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT -->
+        <section class="section container" id="about">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">01 — INTRODUCTION</span>
+                    <h2>About <span>me.</span></h2>
+                </div>
+                <p>A little bit about who I am.</p>
+            </div>
+
+            <div class="about-grid">
+
+                <!-- FOTO ABOUT ME -->
+                <div class="about-photo-wrapper">
+                    <div class="about-photo">
+                        <img src="{% if profile and profile.about_photo %}{{ url_for('static', filename='uploads/' ~ profile.about_photo) }}{% else %}{{ url_for('static', filename='images/about.jpg') }}{% endif %}"
+                            alt="Foto About Me Adib"
+                            loading="lazy"
+                            onerror="this.style.display='none'; this.parentElement.classList.add('photo-empty')"
+                        >
+
+                        <div class="about-photo-placeholder">
+                            ADIBHERE.
+                        </div>
+                    </div>
+
+                    <div class="about-photo-caption">
+                        <span>THE PERSON BEHIND THE WORK</span>
+                        <span>01 / 01</span>
+                    </div>
+                </div>
+
+                <!-- ABOUT CONTENT -->
+                <div class="about-content">
+
+                    <div class="about-title">
+                        <h3>
+                            Adib aja.<br>
+                            Valorant? GAS.<br>
+                            <span>Eksplore Mountain.</span>
+                        </h3>
+                    </div>
+
+                    <div class="about-description">
+                        <p>
+                            {{ profile.description if profile and profile.description else 'Saya adalah seseorang yang memiliki ketertarikan pada desain visual, teknologi, dan pengembangan website. Saya senang mempelajari hal baru, bereksperimen, dan mengembangkan kemampuan melalui berbagai projek.' }}
+                        </p>
+
+                        <div class="about-details">
+                            <div>
+                                <span>LOCATION</span>
+                                <strong>{{ profile.location if profile and profile.location else 'Yogyakarta, Indonesia' }}</strong>
+                            </div>
+
+                            <div>
+                                <span>INTEREST</span>
+                                <strong>Design, Creativity & Nature</strong>
+                            </div>
+
+                            {% if profile and profile.email %}
+                            <div>
+                                <span>EMAIL</span>
+                                <strong>{{ profile.email }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROJECTS -->
+        <section class="section projects-section" id="projects">
+            <div class="container">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">02 — PORTFOLIO</span>
+                        <h2>Selected <span>works.</span></h2>
+                    </div>
+                    <p>A collection of things I've created.</p>
+                </div>
+
+                <div class="project-grid">
+
+                    {% for project in projects %}
+
+                    <article class="project-card">
+
+                        <a
+                            href="{{ project.link if project.link else '#projects' }}"
+                            {% if project.link %}target="_blank" rel="noopener noreferrer"{% endif %}
+                            class="project-image"
+                        >
+                            {% if project.image %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/' ~ project.image) }}"
+                                alt="{{ project.title }}"
+                                loading="lazy"
+                            >
+                            {% else %}
+                            <div class="project-placeholder">ADIBHERE.</div>
+                            {% endif %}
+
+                            <span class="project-arrow">↗</span>
+                        </a>
+
+                        <div class="project-info">
+                            <div>
+                                <span class="project-category">{{ project.category or 'Personal Project' }}</span>
+                                <h3>{{ project.title }}</h3>
+                            </div>
+
+                            <span class="project-year">{{ project.year or '' }}</span>
+                        </div>
+
+                        <p class="project-description">
+                            {{ project.description or '' }}
+                        </p>
+
+                    </article>
+
+                    {% else %}
+
+                    <div class="empty-state">
+                        <h3>No projects yet.</h3>
+                        <p>Projects added from the admin dashboard will appear here.</p>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SKILLS -->
+        <section class="section container" id="skills">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">03 — EXPERTISE</span>
+                    <h2>Things I <span>use.</span></h2>
+                </div>
+                <p>Tools and Software.</p>
+            </div>
+
+            <div class="skills-content">
+                <p>Some tools and skills I work with.</p>
+
+                <div class="skills-list">
+                    {% for skill in skills %}
+                    <span class="skill-tag">
+                        {{ skill.name if skill is mapping else skill }}
+                    </span>
+                    {% else %}
+                    <span class="empty-state-text">No skills added yet.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- EXPERIENCE -->
+        <section class="section container" id="experience">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">04 — BACKGROUND</span>
+                    <h2>My <span>journey.</span></h2>
+                </div>
+                <p>Experience and activities.</p>
+            </div>
+
+            <div class="experience-list">
+
+                {% for experience in experiences %}
+
+                <article class="experience-item">
+
+                    <div class="experience-period">
+                        {{ experience.year or experience.period or '—' }}
+                    </div>
+
+                    <div class="experience-detail">
+                        <h3>{{ experience.title or experience.position or 'Experience' }}</h3>
+
+                        <span>
+                            {{ experience.organization or experience.company or '' }}
+                        </span>
+
+                        <p>{{ experience.description or '' }}</p>
+                    </div>
+
+                    <span class="experience-arrow">#</span>
+
+                </article>
+
+                {% else %}
+
+                <p class="empty-state-text">No experience added yet.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+    <div class="container">
+
+        <div class="contact-heading">
+            <span class="section-eyebrow">05 — GET IN TOUCH</span>
+            <h2>Let's create something <span>great.</span></h2>
+            <p>
+                Punya ide, projek, atau mau kolaborasi? Let's go
+                Hubungi gua melalui kontak di bawah ini.
+            </p>
+        </div>
+
+        <div class="contact-grid">
+
+            <!-- EMAIL -->
+            <a
+                href="mailto:{{ profile.email if profile and profile.email else '' }}"
+                class="contact-item"
+            >
+                <div class="contact-item-icon">✉</div>
+
+                <div class="contact-item-content">
+                    <span>EMAIL ADDRESS</span>
+                    <h3>{{ profile.email if profile and profile.email else 'Email belum tersedia' }}</h3>
+                    <p>Send me an email</p>
+                </div>
+            </a>
+
+            <!-- INSTAGRAM -->
+            <a
+                href="{{ profile.instagram if profile and profile.instagram and '://' in profile.instagram else ('https://' ~ profile.instagram if profile and profile.instagram else '#') }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-item"
+            >
+                <div class="contact-item-icon">◎</div>
+
+                <div class="contact-item-content">
+                    <span>INSTAGRAM</span>
+                    <h3>Follow my Instagram</h3>
+                    <p>{{ profile.instagram if profile and profile.instagram else 'Instagram belum tersedia' }}</p>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="contact-bottom">
+            <div>
+                <span>HAVE A PROJECT IN MIND?</span>
+                <h3>Let's make it happen.</h3>
+            </div>
+
+            {% if profile and profile.email %}
+            <a href="mailto:{{ profile.email }}" class="contact-button">
+                Say Hello
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer container">
+        <a href="#home" class="logo">ADIB<span>HERE.</span></a>
+
+        <p>© 2026 ADIBHERE. All rights reserved.</p>
+
+        <a href="#home">Back to top ↑</a>
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Projects{% endblock %}
+{% block page_heading %}Projects{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PORTFOLIO CONTENT</p>
+        <h1>My Projects</h1>
+        <p>Kelola semua project yang muncul di halaman utama.</p>
+    </div>
+
+    <a href="{{ url_for('project_add') }}" class="btn btn-primary">
+        + Add Project
+    </a>
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Project List</h2>
+            <p>{{ projects|length }} project tersimpan</p>
+        </div>
+    </div>
+
+    {% if projects %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>PROJECT</th>
+                    <th>CATEGORY</th>
+                    <th>YEAR</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for project in projects %}
+                <tr>
+
+                    <td>
+                        <div class="project-cell">
+
+                            {% if project.image %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/' ~ project.image) }}"
+                                alt="{{ project.title }}"
+                            >
+                            {% else %}
+                            <div class="image-placeholder">IMG</div>
+                            {% endif %}
+
+                            <div>
+                                <strong>{{ project.title }}</strong>
+                                <small>{{ project.number }}</small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>{{ project.category }}</td>
+                    <td>{{ project.year }}</td>
+
+                    <td>
+                        <div class="action-group">
+
+                            <a
+                                href="{{ url_for('project_edit', id=project.id) }}"
+                                class="btn btn-small btn-light">
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('project_delete', id=project.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus project ini?')">
+
+                                <button type="submit" class="btn btn-small btn-danger">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Belum ada project</h3>
+        <p>Mulai tambahkan project pertama lu.</p>
+        <a href="{{ url_for('project_add') }}" class="btn btn-primary">
+            Add Project
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
